@@ -1,0 +1,372 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FootIQ — Football Hub</title>
+<style>
+:root{
+--bg:#0a1020;--panel:#141e33;--panel2:#1b2943;
+--text:#f4f7ff;--muted:#a9b7d1;
+--green:#a6f276;--line:#2a3957;
+}
+*{box-sizing:border-box}
+body{
+margin:0;background:radial-gradient(ellipse at top,#1b2d4e,#0a1020 65%);
+color:var(--text);font:16px/1.5 system-ui,sans-serif;
+}
+.wrap{max-width:1100px;margin:auto;padding:20px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:1.6rem;font-weight:900}
+.brand span,.tag{color:var(--green)}
+.status{font-size:12px;color:var(--muted)}
+nav,.bar{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}
+button,select{
+background:var(--panel);color:white;border:1px solid var(--line);
+padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;
+}
+button.active,button.primary{background:var(--green);color:#15220e}
+.hero{padding:35px 0;max-width:750px}
+.hero h1{font-size:clamp(2rem,6vw,3.8rem);line-height:1.1}
+.hero p,.muted{color:var(--muted)}
+.green{color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:15px}
+.card{background:linear-gradient(150deg,var(--panel),#10182a);border:1px solid var(--line);border-radius:17px;padding:17px}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;gap:8px}
+.teams{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:20px 0;font-weight:850}
+.teams span{flex:1;text-align:center}
+.score{color:var(--green);font-size:20px}
+.stat{background:var(--panel2);padding:12px;border-radius:10px;margin-top:10px}
+.stat b{display:block;color:var(--green)}
+.section{margin:30px 0}
+.section h2{font-size:1.4rem}
+.notice{padding:14px;background:#2b2417;color:#f2dda8;border:1px solid #5d4b28;border-radius:12px}
+.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.hidden{display:none!important}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--panel)}
+th,td{padding:10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--green)}
+footer{margin-top:35px;padding:20px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media(max-width:600px){
+.wrap{padding:14px}
+nav{display:grid;grid-template-columns:repeat(2,1fr)}
+button{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="nav">
+<div class="brand">Foot<span>IQ</span></div>
+<div class="status" id="status">Connecting...</div>
+</header>
+
+<nav>
+<button class="active" data-view="matches">Matches</button>
+<button data-view="standings">Standings</button>
+<button data-view="predictions">Prediction IQ</button>
+<button data-view="history">Prediction History</button>
+<button data-view="premium">Premium Analysis</button>
+</nav>
+
+<section class="hero">
+<div class="tag">YOUR FOOTBALL HUB</div>
+<h1>Fixtures, form &<br><span class="green">football intelligence.</span></h1>
+<p>Follow your favourite competitions. Check live scores, match results, standings and statistical football predictions.</p>
+</section>
+
+<div class="bar">
+<select id="competition">
+<option value="PL">English Premier League</option>
+<option value="PD">Spanish La Liga</option>
+<option value="CL">UEFA Champions League</option>
+<option value="SA">Italian Serie A</option>
+<option value="BL1">German Bundesliga</option>
+<option value="FL1">French Ligue 1</option>
+</select>
+<button class="primary" id="refresh">↻ Refresh Data</button>
+</div>
+
+<section id="matchesView" class="view">
+<div class="bar">
+<button class="active" data-filter="ALL">All Matches</button>
+<button data-filter="SCHEDULED">Upcoming</button>
+<button data-filter="LIVE">Live</button>
+<button data-filter="FINISHED">Results</button>
+</div>
+<div id="matches" class="grid">
+<div class="empty">Loading football data...</div>
+</div>
+</section>
+
+<section id="standingsView" class="view hidden section">
+<h2>League Standings</h2>
+<div id="standings" class="empty">Select a competition.</div>
+</section>
+
+<section id="predictionsView" class="view hidden section">
+<h2>Prediction IQ 🧠</h2>
+<p class="muted">Statistical estimates based on available recent team goals. No prediction is guaranteed.</p>
+<div id="predictions" class="grid">
+<div class="empty">Loading available statistics...</div>
+</div>
+</section>
+
+<section id="historyView" class="view hidden section">
+<h2>Prediction History</h2>
+<p class="muted">Your saved predictions on this device.</p>
+<button id="clearHistory">Clear History</button>
+<div id="history"></div>
+</section>
+
+<section id="premiumView" class="view hidden section">
+<h2>Premium Analysis 👑</h2>
+<div class="grid">
+<div class="card">
+<div class="tag">FREE MEMBERSHIP</div>
+<h3>Football Essentials</h3>
+<p class="muted">Fixtures, results, standings and basic statistical estimates.</p>
+</div>
+<div class="card">
+<div class="tag">PREMIUM MEMBERSHIP</div>
+<h3>Advanced Football Intelligence</h3>
+<p class="muted">Advanced team comparisons, extended historical analysis, home and away statistics and detailed match insights.</p>
+<p class="green">COMING SOON</p>
+</div>
+</div>
+<div class="notice">
+Premium payments are not activated yet. Subscription verification and secure payment setup are required before paid features can be unlocked. No charges will be made.
+</div>
+</section>
+
+<div class="notice section">
+<strong>Important:</strong> Prediction IQ provides statistical estimates, not guaranteed results. FootIQ does not provide betting odds or wagering services.
+</div>
+
+<footer>
+© 2026 FootIQ Football Hub. Built for football fans. 💚
+</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+let allMatches=[];
+let predictions=[];
+
+const competitions={
+PL:"Premier League",PD:"La Liga",CL:"Champions League",
+SA:"Serie A",BL1:"Bundesliga",FL1:"Ligue 1"
+};
+
+function escapeHTML(v){
+return String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function formatDate(date){
+if(!date)return "Date unavailable";
+return new Date(date).toLocaleString(undefined,{
+dateStyle:"medium",timeStyle:"short"
+});
+}
+
+async function getData(type){
+const competition=$("#competition").value;
+const response=await fetch(
+`/api/football?competition=${competition}&type=${type}`
+);
+const data=await response.json();
+if(!response.ok)throw new Error(data.error||"Unable to fetch data");
+return data;
+}
+
+function matchStatus(m){
+if(["IN_PLAY","PAUSED","LIVE","EXTRA_TIME","PENALTY_SHOOTOUT"].includes(m.status))return "LIVE";
+if(m.status==="FINISHED")return "FINISHED";
+return "SCHEDULED";
+}
+
+function displayMatches(filter="ALL"){
+let list=allMatches;
+if(filter!=="ALL")list=list.filter(m=>matchStatus(m)===filter);
+
+$("#matches").innerHTML=list.length?list.map(m=>{
+const done=matchStatus(m)!=="SCHEDULED";
+const score=m.score?.fullTime?.home!=null?
+`${m.score.fullTime.home} - ${m.score.fullTime.away}`:"VS";
+
+return `
+<article class="card">
+<div class="meta">
+<span>${escapeHTML(m.competition?.name||"Football")}</span>
+<span class="tag">${matchStatus(m)}</span>
+</div>
+<div class="teams">
+<span>${escapeHTML(m.homeTeam?.shortName||m.homeTeam?.name)}</span>
+<span class="${done?"score":""}">${score}</span>
+<span>${escapeHTML(m.awayTeam?.shortName||m.awayTeam?.name)}</span>
+</div>
+<p class="muted">${formatDate(m.utcDate)}</p>
+<p class="muted">${escapeHTML(m.status)}</p>
+</article>`;
+}).join(""):'<div class="empty">No matches returned for this filter.</div>';
+}
+
+async function loadMatches(){
+$("#status").textContent="Updating...";
+$("#matches").innerHTML='<div class="empty">Fetching real matches...</div>';
+try{
+const data=await getData("matches");
+allMatches=data.matches||[];
+displayMatches();
+$("#status").textContent="Football data connected";
+}catch(e){
+$("#matches").innerHTML=`<div class="notice">${escapeHTML(e.message)}</div>`;
+$("#status").textContent="Data unavailable";
+}
+}
+
+async function loadStandings(){
+$("#standings").innerHTML="Loading standings...";
+try{
+const data=await getData("standings");
+const table=data.standings?.[0]?.table||[];
+if(!table.length){
+$("#standings").innerHTML="Standings not available.";
+return;
+}
+$("#standings").innerHTML=`
+<div class="table-wrap"><table>
+<thead><tr>
+<th>#</th><th>Team</th><th>MP</th><th>W</th>
+<th>D</th><th>L</th><th>GD</th><th>Pts</th>
+</tr></thead><tbody>
+${table.map(t=>`
+<tr>
+<td>${t.position}</td>
+<td>${escapeHTML(t.team.name)}</td>
+<td>${t.playedGames}</td><td>${t.won}</td>
+<td>${t.draw}</td><td>${t.lost}</td>
+<td>${t.goalDifference}</td><td>${t.points}</td>
+</tr>`).join("")}
+</tbody></table></div>`;
+}catch(e){
+$("#standings").textContent=e.message;
+}
+}
+
+function getHistory(){
+try{return JSON.parse(localStorage.getItem("footiq_history")||"[]")}
+catch{return []}
+}
+
+async function loadPredictions(){
+$("#predictions").innerHTML='<div class="empty">Analysing available team statistics...</div>';
+try{
+const data=await getData("predictions");
+predictions=data.predictions||[];
+if(!predictions.length){
+$("#predictions").innerHTML='<div class="empty">Not enough recent statistics for reliable estimates. No predictions invented.</div>';
+return;
+}
+$("#predictions").innerHTML=predictions.map(p=>`
+<article class="card">
+<div class="tag">PREDICTION IQ</div>
+<h3>${escapeHTML(p.homeTeam)} vs ${escapeHTML(p.awayTeam)}</h3>
+<p class="muted">${formatDate(p.utcDate)}</p>
+<div class="stat">
+<b>${escapeHTML(p.selection)}</b>
+<h2 class="green">${p.probability}%</h2>
+Estimated probability
+</div>
+<p>Confidence: <strong class="green">${escapeHTML(p.confidence)}</strong></p>
+<p class="muted">${escapeHTML(p.explanation)}</p>
+<button onclick="savePrediction('${p.matchId}')">Save Prediction</button>
+</article>
+`).join("");
+}catch(e){
+$("#predictions").innerHTML=`<div class="notice">${escapeHTML(e.message)}</div>`;
+}
+}
+
+function savePrediction(id){
+const p=predictions.find(x=>String(x.matchId)===String(id));
+if(!p)return;
+const h=getHistory();
+if(h.some(x=>String(x.matchId)===String(id))){
+alert("This prediction is already saved.");
+return;
+}
+h.unshift({...p,savedAt:new Date().toISOString()});
+localStorage.setItem("footiq_history",JSON.stringify(h));
+alert("Prediction saved successfully!");
+}
+
+function displayHistory(){
+const h=getHistory();
+$("#history").innerHTML=h.length?h.map(p=>`
+<div class="card section">
+<h3>${escapeHTML(p.homeTeam)} vs ${escapeHTML(p.awayTeam)}</h3>
+<p>${escapeHTML(p.selection)}</p>
+<p class="green">${p.probability}% estimated probability</p>
+<p class="muted">${formatDate(p.utcDate)}</p>
+<p class="muted">Saved: ${formatDate(p.savedAt)}</p>
+</div>`).join(""):'<div class="empty">No saved predictions yet.</div>';
+}
+
+function showView(name){
+document.querySelectorAll(".view").forEach(v=>v.classList.add("hidden"));
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+event.currentTarget.classList.add("active");
+
+const id={
+matches:"matchesView",standings:"standingsView",
+predictions:"predictionsView",history:"historyView",
+premium:"premiumView"
+}[name];
+
+document.getElementById(id).classList.remove("hidden");
+
+if(name==="standings")loadStandings();
+if(name==="predictions")loadPredictions();
+if(name==="history")displayHistory();
+}
+
+document.querySelectorAll("nav button").forEach(b=>{
+b.addEventListener("click",()=>showView(b.dataset.view));
+});
+
+document.querySelectorAll("[data-filter]").forEach(b=>{
+b.addEventListener("click",()=>{
+document.querySelectorAll("[data-filter]").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+displayMatches(b.dataset.filter);
+});
+});
+
+$("#refresh").addEventListener("click",()=>{
+loadMatches();
+if(!$("#standingsView").classList.contains("hidden"))loadStandings();
+if(!$("#predictionsView").classList.contains("hidden"))loadPredictions();
+});
+
+$("#competition").addEventListener("change",()=>{
+loadMatches();
+});
+
+$("#clearHistory").addEventListener("click",()=>{
+if(confirm("Clear your saved prediction history?")){
+localStorage.removeItem("footiq_history");
+displayHistory();
+}
+});
+
+loadMatches();
+</script>
+</body>
+  </html>
+  
